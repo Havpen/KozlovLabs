@@ -46,6 +46,8 @@ public class ShiftPlanFixed {
                 throwsIllegalArgument(issuedSample, 3, "подходящих бригад"));
         check("отрицательные часы отклоняются",
                 throwsIllegalArgument(List.of(new Brigade("Новиков", -1.0, true)), 1, "отрицательными"));
+        check("нечисловые часы отклоняются",
+                throwsIllegalArgument(List.of(new Brigade("Сомов", Double.NaN, true)), 1, "числом"));
         check("отрицательное число мест отклоняется",
                 throwsIllegalArgument(safeSample, -1, "отрицательным"));
 
@@ -63,6 +65,9 @@ public class ShiftPlanFixed {
         for (Brigade brigade : brigades) {
             if (brigade == null || brigade.lastName == null || brigade.lastName.isBlank()) {
                 throw new IllegalArgumentException("у бригады нет фамилии");
+            }
+            if (!Double.isFinite(brigade.hoursPerShift)) {
+                throw new IllegalArgumentException("часы смены должны быть числом");
             }
             if (brigade.hoursPerShift < 0) {
                 throw new IllegalArgumentException("часы смены не могут быть отрицательными");
