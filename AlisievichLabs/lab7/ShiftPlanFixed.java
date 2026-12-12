@@ -39,6 +39,7 @@ public class ShiftPlanFixed {
         onTheLimit.add(new Brigade("Орлов", 10.0, true));
         String limitPlan = make(onTheLimit, 1);
         check("ровно десять часов не считаются переработкой", "Орлов; ".equals(limitPlan));
+        writePlan(limitPlan);
         String written = Files.readString(Path.of("наряд.txt"), StandardCharsets.UTF_8);
         check("файл наряда совпадает со строкой этого же вызова", limitPlan.equals(written));
 
@@ -85,9 +86,7 @@ public class ShiftPlanFixed {
         for (int index = 0; index < requiredBrigades; index++) {
             plan.append(suitable.get(index).lastName).append("; ");
         }
-        String result = plan.toString();
-        writePlan(result);
-        return result;
+        return plan.toString();
     }
 
     static void writePlan(String result) {
