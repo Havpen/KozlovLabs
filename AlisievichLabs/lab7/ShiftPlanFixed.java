@@ -33,7 +33,7 @@ public class ShiftPlanFixed {
         check("из выданного примера в наряд входят Петров и Козлов",
                 "Петров; Козлов; ".equals(issuedPlan));
         check("выданный список не потерял бригады",
-                issuedSample.size() == 4 && "Иванов".equals(issuedSample.get(0).lastName));
+                issuedSample.size() == 4 && "Иванов".equals(issuedSample.get(0).lastName()));
 
         List<Brigade> onTheLimit = new ArrayList<>();
         onTheLimit.add(new Brigade("Орлов", 10.0, true));
@@ -46,9 +46,9 @@ public class ShiftPlanFixed {
         check("если годных бригад меньше запроса, это ошибка аргумента",
                 throwsIllegalArgument(issuedSample, 3, "подходящих бригад"));
         check("отрицательные часы отклоняются",
-                throwsIllegalArgument(List.of(new Brigade("Новиков", -1.0, true)), 1, "отрицательными"));
+                throwsOnBrigade("Новиков", -1.0, "отрицательными"));
         check("нечисловые часы отклоняются",
-                throwsIllegalArgument(List.of(new Brigade("Сомов", Double.NaN, true)), 1, "числом"));
+                throwsOnBrigade("Сомов", Double.NaN, "числом"));
         check("отрицательное число мест отклоняется",
                 throwsIllegalArgument(safeSample, -1, "отрицательным"));
 
@@ -64,16 +64,16 @@ public class ShiftPlanFixed {
         }
         List<Brigade> suitable = new ArrayList<>();
         for (Brigade brigade : brigades) {
-            if (brigade == null || brigade.lastName == null || brigade.lastName.isBlank()) {
+            if (brigade == null || brigade.lastName() == null || brigade.lastName().isBlank()) {
                 throw new IllegalArgumentException("у бригады нет фамилии");
             }
-            if (!Double.isFinite(brigade.hoursPerShift)) {
+            if (!Double.isFinite(brigade.hoursPerShift())) {
                 throw new IllegalArgumentException("часы смены должны быть числом");
             }
-            if (brigade.hoursPerShift < 0) {
+            if (brigade.hoursPerShift() < 0) {
                 throw new IllegalArgumentException("часы смены не могут быть отрицательными");
             }
-            if (brigade.hoursPerShift > MAX_HOURS_PER_SHIFT || !brigade.admitted) {
+            if (brigade.hoursPerShift() > MAX_HOURS_PER_SHIFT || !brigade.admitted()) {
                 continue;
             }
             suitable.add(brigade);
@@ -84,7 +84,7 @@ public class ShiftPlanFixed {
         }
         StringBuilder plan = new StringBuilder();
         for (int index = 0; index < requiredBrigades; index++) {
-            plan.append(suitable.get(index).lastName).append("; ");
+            plan.append(suitable.get(index).lastName()).append("; ");
         }
         return plan.toString();
     }
@@ -100,6 +100,16 @@ public class ShiftPlanFixed {
     static boolean throwsIllegalArgument(List<Brigade> brigades, int requiredBrigades, String expectedText) {
         try {
             make(brigades, requiredBrigades);
+        } catch (IllegalArgumentException exception) {
+            String message = exception.getMessage();
+            return message != null && message.contains(expectedText);
+        }
+        return false;
+    }
+
+    static boolean throwsOnBrigade(String lastName, double hours, String expectedText) {
+        try {
+            new Brigade(lastName, hours, true);
         } catch (IllegalArgumentException exception) {
             String message = exception.getMessage();
             return message != null && message.contains(expectedText);
@@ -124,13 +134,34 @@ public class ShiftPlanFixed {
 }
 
 class Brigade {
-    String lastName;
-    double hoursPerShift;
-    boolean admitted;
+    private final String lastName;
+    private final double hoursPerShift;
+    private final boolean admitted;
 
     Brigade(String lastName, double hoursPerShift, boolean admitted) {
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("у бригады нет фамилии");
+        }
+        if (!Double.isFinite(hoursPerShift)) {
+            throw new IllegalArgumentException("часы смены должны быть числом");
+        }
+        if (hoursPerShift < 0) {
+            throw new IllegalArgumentException("часы смены не могут быть отрицательными");
+        }
         this.lastName = lastName;
         this.hoursPerShift = hoursPerShift;
         this.admitted = admitted;
+    }
+
+    String lastName() {
+        return lastName;
+    }
+
+    double hoursPerShift() {
+        return hoursPerShift;
+    }
+
+    boolean admitted() {
+        return admitted;
     }
 }
