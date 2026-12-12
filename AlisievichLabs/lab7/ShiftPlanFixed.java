@@ -11,6 +11,7 @@ import java.util.List;
 public class ShiftPlanFixed {
 
     static final double MAX_HOURS_PER_SHIFT = 10.0;
+    static final String PLAN_FILE = "наряд.txt";
 
     private static int failedChecks = 0;
 
@@ -40,7 +41,7 @@ public class ShiftPlanFixed {
         String limitPlan = make(onTheLimit, 1);
         check("ровно десять часов не считаются переработкой", "Орлов; ".equals(limitPlan));
         writePlan(limitPlan);
-        String written = Files.readString(Path.of("наряд.txt"), StandardCharsets.UTF_8);
+        String written = Files.readString(Path.of(PLAN_FILE), StandardCharsets.UTF_8);
         check("файл наряда совпадает со строкой этого же вызова", limitPlan.equals(written));
 
         check("если годных бригад меньше запроса, это ошибка аргумента",
@@ -90,7 +91,7 @@ public class ShiftPlanFixed {
     }
 
     static void writePlan(String result) {
-        try (Writer writer = new OutputStreamWriter(new FileOutputStream("наряд.txt"), StandardCharsets.UTF_8)) {
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(PLAN_FILE), StandardCharsets.UTF_8)) {
             writer.write(result);
         } catch (IOException exception) {
             throw new IllegalStateException("файл наряда не записан", exception);
