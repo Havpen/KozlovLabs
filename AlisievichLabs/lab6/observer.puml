@@ -1,0 +1,24 @@
+@startuml
+title Observer: вагон подан под погрузку
+
+interface LoadingListener {
+  +onWagonPlaced(stationName, wagonNumber)
+}
+
+class FreightStation {
+  +addListener(listener)
+  +removeListener(listener)
+  +wagonPlaced(wagonNumber)
+}
+
+class BoardDisplay
+class LoadingJournal
+class NotificationMailing
+class AsuTransfer
+
+FreightStation o--> LoadingListener : оповещает
+LoadingListener <|.. BoardDisplay
+LoadingListener <|.. LoadingJournal
+LoadingListener <|.. NotificationMailing
+LoadingListener <|.. AsuTransfer
+@enduml
